@@ -1,28 +1,38 @@
-@ Fractional, fdiv, floor, ceil, round, trunc, recip
+'' Real-valued division and rounding operations (Fractional: fdiv, floor, ceil, round, trunc, recip).
 
-~ "Number" Number, one
+( Fractional, fdiv, floor, ceil, round, trunc, recip ) @
 
-& Number a => Fractional a
-  fdiv ( a a -- a )
-  floor ( a -- a )
-  ceil ( a -- a )
-  round ( a -- a )
-  trunc ( a -- a )
+"Number" ( Number, one ) ~
 
-: recip ( Fractional a => a -- a )
-  one swap fdiv
+'' Real-valued division and rounding operations.
+.Fractional ( a. Number a =>
+  '' Floating-point division: lower divided by upper.
+  .fdiv ( a a -- a )
+  '' Largest integer value less than or equal to the argument.
+  .floor ( a -- a )
+  '' Smallest integer value greater than or equal to the argument.
+  .ceil ( a -- a )
+  '' Nearest integer value.
+  .round ( a -- a )
+  '' Integer part obtained by truncating toward zero.
+  .trunc ( a -- a )
+) &
 
-. ..................................................................................................
+'' Multiplicative reciprocal (1 / x).
+.recip ( Fractional a => a -- a )
+[ one swap fdiv ] ::
 
-# Fractional Num
-  fdiv = fdiv_num
-  floor = floor_num
-  ceil = ceil_num
-  round = round_num
-  trunc = trunc_num
+' ..................................................................................................
 
-: foreign fdiv_num ( Num Num -- Num )
-: foreign floor_num ( Num -- Num )
-: foreign ceil_num ( Num -- Num )
-: foreign round_num ( Num -- Num )
-: foreign trunc_num ( Num -- Num )
+( Fractional Num )
+[ .fdiv  fdiv_num
+  .floor floor_num
+  .ceil  ceil_num
+  .round round_num
+  .trunc trunc_num ] #
+
+.fdiv_num ( Num Num -- Num ) **
+.floor_num ( Num -- Num ) **
+.ceil_num ( Num -- Num ) **
+.round_num ( Num -- Num ) **
+.trunc_num ( Num -- Num ) **

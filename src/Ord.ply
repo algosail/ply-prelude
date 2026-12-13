@@ -1,100 +1,108 @@
-@ Ord, lte, lt, gt, gte, min, max, clamp, compare
+'' Total ordering (Ord: lte, lt, gt, gte, min, max, clamp, between, compare) for built-in types and arrays.
 
-~ "Setoid" Setoid, equal
-~ "Types" Ordering, LT, EQ, GT
+( Ord, lte, lt, gt, gte, min, max, clamp, between, compare ) @
 
-.. A total order. The lower value is compared with the upper one.
-& Setoid a => Ord a
-  .. True when the lower value is below the upper one, or they match.
-  lte ( a a -- Bool )
+"Setoid" ( Setoid, equal ) ~
+"Logical" ( and, not, or ) ~
+"Types" ( Ordering, LT, EQ, GT ) ~
 
-? "lte str" < true > [ "bar" "foo" lte ]
+'' A total order. The lower value is compared with the upper one.
+.Ord ( a. Setoid a =>
+  '' True when the lower value is below the upper one, or they match.
+  .lte ( a a -- Bool )
+) &
 
-.. True when the lower value is below the upper one.
-: lt ( Ord a => a a -- Bool )
-  swap lte [ false ] [ true ] if
+"lte str" < true > [ "bar" "foo" lte ] ??
 
-.. True when the lower value is above the upper one.
-: gt ( Ord a => a a -- Bool )
-  swap lt
+'' True when the lower value is below the upper one.
+.lt ( Ord a => a a -- Bool )
+[ swap lte [ false ] [ true ] if ] ::
 
-.. True when the lower value is above the upper one, or they match.
-: gte ( Ord a => a a -- Bool )
-  swap lte
+'' True when the lower value is above the upper one.
+.gt ( Ord a => a a -- Bool )
+[ swap lt ] ::
 
-.. The smaller value. The lower one stays when they match.
-: min ( Ord a => a a -- a )
-  dup2 lte [ drop ] [ swap drop ] if
+'' True when the lower value is above the upper one, or they match.
+.gte ( Ord a => a a -- Bool )
+[ swap lte ] ::
 
-? "min num" < 2 > [ 4 2 min ]
+'' The smaller value. The lower one stays when they match.
+.min ( Ord a => a a -- a )
+[ dup2 lte [ drop ] [ swap drop ] if ] ::
 
-.. The larger value. The upper one stays when they match.
-: max ( Ord a => a a -- a )
-  dup2 lte [ swap drop ] [ drop ] if
+"min num" < 2 > [ 4 2 min ] ??
 
-? "max num" < 4 > [ 4 2 max ]
+'' The larger value. The upper one stays when they match.
+.max ( Ord a => a a -- a )
+[ dup2 lte [ swap drop ] [ drop ] if ] ::
 
-.. Lower bound, upper bound, then the value. A value outside the bounds becomes the nearer bound.
-: clamp ( Ord a => a a a -- a )
-  min max
+"max num" < 4 > [ 4 2 max ] ??
 
-? "clamp num" < 4 > [ 2 4 5 clamp ]
+'' Lower bound, upper bound, then the value. A value outside the bounds becomes the nearer bound.
+.clamp ( Ord a => a a a -- a )
+[ min max ] ::
 
-: compare ( Ord a =>  a a -- Ordering )
-  dup2 lte [ equal [ EQ ] [ LT ] if  ] [ drop2 GT ] if
+"clamp num" < 4 > [ 2 4 5 clamp ] ??
 
-? "compare num" < GT > [ 5 2 compare ]
+'' Lower bound, upper bound, then the value. True when the value is within both bounds inclusive.
+.between ( Ord a => a a a -- Bool )
+[ dup [ swap lte ] dip swap [ lte ] dip and ] ::
 
-. ..................................................................................................
+"between inside" < true > [ 2 4 3 between ] ??
+"between low" < true > [ 2 4 2 between ] ?
+"between high" < true > [ 2 4 4 between ] ?
+"between below" < false > [ 2 4 1 between ] ?
+"between above" < false > [ 2 4 5 between ] ??
 
-# Ord Str
-  lte = lte_str
+'' Compares two values, returning LT, EQ, or GT.
+.compare ( Ord a => a a -- Ordering )
+[ dup2 lte [ equal [ EQ ] [ LT ] if ] [ drop2 GT ] if ] ::
 
-: foreign lte_str ( Str Str -- Bool )
+"compare num" < GT > [ 5 2 compare ] ??
 
-. ..................................................................................................
 
-# Ord Num
-  lte = lte_num
+( Ord Str )
+[ .lte lte_str ] #
 
-: foreign lte_num ( Num Num -- Bool )
+.lte_str ( Str Str -- Bool ) **
 
-. ..................................................................................................
 
-# Ord Int
-  lte = lte_int
+( Ord Num )
+[ .lte lte_num ] #
 
-: foreign lte_int ( Int Int -- Bool )
+.lte_num ( Num Num -- Bool ) **
 
-. ..................................................................................................
 
-# Ord Bool
-  lte = lte_bool
+( Ord Int )
+[ .lte lte_int ] #
 
-: foreign lte_bool ( Bool Bool -- Bool )
+.lte_int ( Int Int -- Bool ) **
 
-. ..................................................................................................
 
-# Ord Unit
-  lte = lte_unit
+( Ord Bool )
+[ .lte [ swap not or ] ] #
 
-: foreign lte_unit ( Unit Unit -- Bool )
+"lte bool false true" < true > [ false true lte ] ?
+"lte bool true false" < false > [ true false lte ] ?
 
-. ..................................................................................................
 
-# Ord ( Array a )
-  lte = lte_array
+( Ord Unit )
+[ .lte [ drop2 true ] ] #
 
-: foreign lte_array ( Ord a => ( Array a ) ( Array a ) -- Bool )
+"lte unit" < true > [ unit unit lte ] ?
 
-. ..................................................................................................
 
-# Ord Ordering
-  lte = lte_ordering
+( Ord a => Ord (Array a) )
+[ .lte lte_array ] #
 
-: lte_ordering ( Ordering Ordering -- Bool )
-  dup2 equal
-    [ drop2 true ]
-    [ swap LT equal
-      [ drop true ] [ GT equal ] if
-    ] if
+.lte_array ( Ord a => (Array a) (Array a) -- Bool ) **
+
+
+( Ord Ordering )
+[ .lte [
+    dup2 equal
+      [ drop2 true ]
+      [ swap LT equal
+        [ drop true ] [ GT equal ] if
+      ] if
+  ] ] #

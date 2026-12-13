@@ -1,49 +1,26 @@
-@ Alt, alt,
-  Alternative, guard,
-  Applicative, of, append, prepend,
-  Apply, ap, lift2, lift3, apFirst, apSecond,
-  Bifunctor, bimap, mapLeft, mapRight,
-  Chain, chain, join,
-  compose, id, curry2, curry3,
-  Filterable, filter, partition, reject,
-  Foldable, fold, size, all, any, none, elem, intercalate, foldMap, reverse, sortBy, sort,
-  Fractional, fdiv, floor, ceil, round, trunc, recip,
-  Functor, map, flip,
-  Group, invert,
-  Logical, and, or, not, truth, falsity, implies,
-  Monad,
-  Monoid, empty,
-  Number, add, sub, mul, sign, zero, one, negate, abs, inc, dec,
-  Ord, lte, lt, gt, gte, min, max, clamp, compare,
-  Plus, init, oneOf,
-  Remainder, quotRem, quot, rem, divMod, div, mod,
-  Semigroup, concat,
-  Setoid, equal,
-  Show, show,
-  Traversable, traverse, sequence,
-  Ordering, LT, EQ, GT
+'' Standard prelude for Ply. Re-exports core algebraic, numeric, logical, and container typeclasses along with their built-in instances.
 
-~ "Alt" Alt, alt
-~ "Alternative" Alternative, guard
-~ "Applicative" Applicative, of, append, prepend
-~ "Apply" Apply, ap, lift2, lift3, apFirst, apSecond
-~ "Bifunctor" Bifunctor, bimap, mapLeft, mapRight
-~ "Chain" Chain, chain, join
-~ "Composition" compose, id, curry2, curry3
-~ "Filterable" Filterable, filter, partition, reject
-~ "Foldable" Foldable, fold, size, all, any, none, elem, intercalate, foldMap, reverse, sortBy, sort
-~ "Fractional" Fractional, fdiv, floor, ceil, round, trunc, recip
-~ "Functor" Functor, map, flip
-~ "Group" Group, invert
-~ "Logical" Logical, and, or, not, truth, falsity, implies
-~ "Monad" Monad
-~ "Monoid" Monoid, empty
-~ "Number" Number, add, sub, mul, sign, zero, one, negate, abs, inc, dec
-~ "Ord" Ord, lte, lt, gt, gte, min, max, clamp, compare
-~ "Plus" Plus, init, oneOf
-~ "Remainder" Remainder, quotRem, quot, rem, divMod, div, mod
-~ "Semigroup" Semigroup, concat
-~ "Setoid" Setoid, equal
-~ "Show" Show, show
-~ "Traversable" Traversable, traverse, sequence
-~ "Types" Ordering, LT, EQ, GT
+"Alt" @
+"Alternative" @
+"Applicative" @
+"Apply" @
+"Bifunctor" @
+"Chain" @
+"Composition" @
+"Filterable" @
+"Foldable" @
+"Fractional" @
+"Functor" @
+"Group" @
+"Logical" @
+"Monad" @
+"Monoid" @
+"Number" @
+"Ord" @
+"Plus" @
+"Remainder" @
+"Semigroup" @
+"Setoid" @
+"Show" @
+"Traversable" @
+"Types" @

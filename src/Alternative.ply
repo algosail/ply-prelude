@@ -1,11 +1,15 @@
-@ Alternative, guard
+'' Applicative choice with an empty element (Alternative) and conditional guard.
 
-~ "Applicative" Applicative, of
-~ "Plus" Plus, init
+( Alternative, guard ) @
 
-.. One constraint brings of, alt, and zero.
-& Applicative f, Plus f => Alternative f
+"Applicative" ( Applicative, of ) ~
+"Plus" ( Plus, emptyAlt ) ~
 
-.. true is of Unit. false is zero.
-: guard ( Alternative f => Bool -- (f Unit) )
-  [ unit of ] [ init ] if
+'' One constraint brings of, alt, and emptyAlt.
+.Alternative ( f. Applicative f, Plus f => ) &
+
+( Alternative Array ) #
+
+'' Returns unit wrapped in the container when true, or emptyAlt when false.
+.guard ( Alternative f => Bool -- (f Unit) )
+[ [ unit of ] [ emptyAlt ] if ] ::

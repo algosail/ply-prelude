@@ -1,24 +1,25 @@
-@ Applicative, of, append, prepend
+'' Lifting pure values into type constructors (Applicative), plus append and prepend.
 
-~ "Apply" Apply
-~ "Semigroup" Semigroup, concat
+( Applicative, of, append, prepend ) @
 
-.. Put one value into the container.
-& Apply f => Applicative f
-  .. The container of this one value.
-  of ( a -- (f a) )
+"Apply" ( Apply ) ~
+"Semigroup" ( Semigroup, concat ) ~
 
-.. The container with this value joined after it.
-: append ( Applicative f, Semigroup (f a) => (f a) a -- (f a) )
-  of concat
+'' Put one value into the container.
+.Applicative ( f. Apply f =>
+  '' The container of this one value.
+  .of ( a -- (f a) )
+) &
 
-.. The container with this value joined before it.
-: prepend ( Applicative f, Semigroup (f a) => (f a) a -- (f a) )
-  of swap concat
+'' The container with this value joined after it.
+.append ( Applicative f, Semigroup (f a) => (f a) a -- (f a) )
+[ of concat ] ::
 
-. ..................................................................................................
+'' The container with this value joined before it.
+.prepend ( Applicative f, Semigroup (f a) => (f a) a -- (f a) )
+[ of swap concat ] ::
 
-# Applicative Array
-  of = of_array
+( Applicative Array )
+[ .of of_array ] #
 
-: foreign of_array ( a -- (Array a) )
+.of_array ( a -- (Array a) ) **

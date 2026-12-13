@@ -14,6 +14,7 @@ export function show_int(a) {
 }
 
 export function show_array(Show, xs) {
+  if (xs.length === 0) return '<>'
   const show = Show.show
 
   return '< ' + xs.map(show).join(' ') + ' >'

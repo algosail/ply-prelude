@@ -1,63 +1,61 @@
-@ Show, show
+'' Human-readable text conversion (Show, show) for built-in types, Ordering, and Array.
 
-~ "Types" Ordering, LT, EQ, GT
+( Show, show ) @
 
-.. Render a value as text.
-& Show a
-  .. The text of this value.
-  show ( a -- Str )
+"Types" ( Ordering, LT, EQ, GT ) ~
 
-. ..................................................................................................
+'' Render a value as text.
+.Show ( a.
+  '' The text of this value.
+  .show ( a -- Str )
+) &
 
-# Show Str
-  show = show_str
+' ..................................................................................................
 
-: foreign show_str ( Str -- Str )
+( Show Str ) [ .show show_str ] #
 
-. ..................................................................................................
+.show_str ( Str -- Str ) **
 
-# Show Num
-  show = show_num
+' ..................................................................................................
 
-: foreign show_num ( Num -- Str )
+( Show Num ) [ .show show_num ] #
 
-. ..................................................................................................
+.show_num ( Num -- Str ) **
 
-# Show Int
-  show = show_int
+' ..................................................................................................
 
-: foreign show_int ( Int -- Str )
+( Show Int ) [ .show show_int ] #
 
-. ..................................................................................................
+.show_int ( Int -- Str ) **
 
-# Show Bool
-  show = show_bool
+' ..................................................................................................
 
-: show_bool ( Bool -- Str )
-  true -> "True"
-  false -> "False"
+( Show Bool ) [
+  .show [
+    true -> drop "True",
+    false -> drop "False"
+  ]
+] #
 
-. ..................................................................................................
+' ..................................................................................................
 
-# Show Unit
-  show = show_unit
+( Show Unit ) [ .show [ drop "Unit" ] ] #
 
-: show_unit ( Unit -- Str )
-  drop "Unit"
+' ..................................................................................................
 
-. ..................................................................................................
+( Show a => Show (Array a) ) [ .show show_array ] #
 
-# Show ( Array a )
-  show = show_array
+.show_array ( Show a => (Array a) -- Str ) **
 
-: foreign show_array ( Show a => ( Array a ) -- Str )
+"show empty array" < "<>" > [ .empty ( -- (Array Num) ) [ <> ] :: empty show ] ?
+"show array" < "< 1 2 >" > [ < 1 2 > show ] ??
 
-. ..................................................................................................
+' ..................................................................................................
 
-# Show Ordering
-  show = show_ordering
-
-: show_ordering ( Ordering -- Str )
-  LT -> drop "LT"
-  EQ -> drop "EQ"
-  GT -> drop "GT"
+( Show Ordering ) [
+  .show [
+    LT -> drop "LT",
+    EQ -> drop "EQ",
+    GT -> drop "GT"
+  ]
+] #

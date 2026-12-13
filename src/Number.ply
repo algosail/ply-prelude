@@ -1,61 +1,69 @@
-@ Number, add, sub, mul, sign, zero, one, negate, abs, inc, dec
+'' Numeric arithmetic (Number: add, sub, mul, zero, one, inc, dec, negate, sign, abs) for Int and Num.
 
-~ "Ord" Ord, lt, gt
+( Number, add, sub, mul, sign, zero, one, negate, abs, inc, dec ) @
 
-& Number a
-  add ( a a -- a )
-  sub ( a a -- a )
-  mul ( a a -- a )
-  zero ( -- a )
-  one ( -- a )
+"Ord" ( Ord, lt, gt ) ~
 
-? "add int" < 5n > [ 2n 3n add ]
-? "add num" < 3 > [ 2 1 add ]
+'' Ring-like numeric arithmetic: addition, subtraction, multiplication, and identities.
+.Number ( a.
+  '' Sum of two numbers.
+  .add ( a a -- a )
+  '' Difference: lower minus upper.
+  .sub ( a a -- a )
+  '' Product of two numbers.
+  .mul ( a a -- a )
+  '' Additive identity (0).
+  .zero ( -- a )
+  '' Multiplicative identity (1).
+  .one ( -- a )
+) &
 
-: inc ( Number a => a -- a )
-  one add
+"add int" < 5n > [ 2n 3n add ] ??
+"add num" < 3 > [ 2 1 add ] ??
 
-: dec ( Number a => a -- a )
-  one sub
+'' Increments a number by one.
+.inc ( Number a => a -- a )
+[ one add ] ::
 
-: negate ( Number a => a -- a )
-  zero swap sub
+'' Decrements a number by one.
+.dec ( Number a => a -- a )
+[ one sub ] ::
 
-: sign ( Number a, Ord a => a -- a )
-  dup zero gt
+'' Additive inverse (-x).
+.negate ( Number a => a -- a )
+[ zero swap sub ] ::
+
+'' Sign of a number: -1, 0, or 1.
+.sign ( Number a, Ord a => a -- a )
+[ dup zero gt
   [ drop one ]
-  [ zero lt [ one negate ] [ zero  ] if ]
-  if
+  [ zero lt [ one negate ] [ zero ] if ]
+  if ] ::
 
-: abs ( Number a, Ord a => a -- a )
-  dup zero lt [ negate ] [  ] if
+'' Absolute value (non-negative magnitude).
+.abs ( Number a, Ord a => a -- a )
+[ dup zero lt [ negate ] [ ] if ] ::
 
-. ..................................................................................................
 
-# Number Int
-  add = add_int
-  sub = sub_int
-  mul = mul_int
-  zero = zero_int
-  one = one_int
+( Number Int )
+[ .add  add_int
+  .sub  sub_int
+  .mul  mul_int
+  .zero [ 0n ]
+  .one  [ 1n ] ] #
 
-: foreign add_int ( Int Int -- Int )
-: foreign sub_int ( Int Int -- Int )
-: foreign mul_int ( Int Int -- Int )
-: zero_int ( -- Int ) 0n
-: one_int ( -- Int ) 1n
+.add_int ( Int Int -- Int ) **
+.sub_int ( Int Int -- Int ) **
+.mul_int ( Int Int -- Int ) **
 
-. ..................................................................................................
 
-# Number Num
-  add = add_num
-  sub = sub_num
-  mul = mul_num
-  zero = zero_num
-  one = one_num
+( Number Num )
+[ .add  add_num
+  .sub  sub_num
+  .mul  mul_num
+  .zero [ 0 ]
+  .one  [ 1 ] ] #
 
-: foreign add_num ( Num Num -- Num )
-: foreign sub_num ( Num Num -- Num )
-: foreign mul_num ( Num Num -- Num )
-: zero_num ( -- Num ) 0
-: one_num ( -- Num ) 1
+.add_num ( Num Num -- Num ) **
+.sub_num ( Num Num -- Num ) **
+.mul_num ( Num Num -- Num ) **
