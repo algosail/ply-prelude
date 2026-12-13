@@ -38,21 +38,21 @@
 
 "max num" < 4 > [ 4 2 max ] ??
 
-'' Lower bound, upper bound, then the value. A value outside the bounds becomes the nearer bound.
+'' Value, lower bound, then upper bound. A value outside the bounds becomes the nearer bound.
 .clamp ( Ord a => a a a -- a )
-[ min max ] ::
+[ [ max ] dip min ] ::
 
-"clamp num" < 4 > [ 2 4 5 clamp ] ??
+"clamp num" < 4 > [ 5 2 4 clamp ] ??
 
-'' Lower bound, upper bound, then the value. True when the value is within both bounds inclusive.
+'' Value, lower bound, then upper bound. True when the value is within both bounds inclusive.
 .between ( Ord a => a a a -- Bool )
-[ dup [ swap lte ] dip swap [ lte ] dip and ] ::
+[ rot dup [ swap lte ] dip swap [ lte ] dip and ] ::
 
-"between inside" < true > [ 2 4 3 between ] ??
-"between low" < true > [ 2 4 2 between ] ?
-"between high" < true > [ 2 4 4 between ] ?
-"between below" < false > [ 2 4 1 between ] ?
-"between above" < false > [ 2 4 5 between ] ??
+"between inside" < true > [ 3 2 4 between ] ??
+"between low" < true > [ 2 2 4 between ] ?
+"between high" < true > [ 4 2 4 between ] ?
+"between below" < false > [ 1 2 4 between ] ?
+"between above" < false > [ 5 2 4 between ] ??
 
 '' Compares two values, returning LT, EQ, or GT.
 .compare ( Ord a => a a -- Ordering )
@@ -106,3 +106,6 @@
         [ drop true ] [ GT equal ] if
       ] if
   ] ] #
+
+"clamp low" < 2 > [ 1 2 4 clamp ] ?
+"clamp mid" < 3 > [ 3 2 4 clamp ] ?

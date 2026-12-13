@@ -1,7 +1,7 @@
 {
   "name": "@plylang/prelude",
   "description": "Ply prelude",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -31,7 +31,7 @@
     "language": 2
   },
   "devDependencies": {
-    "@plylang/plylang": "^2.0.6"
+    "@plylang/plylang": "^2.1.0"
   },
   "exports": {
     ".": {

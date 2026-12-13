@@ -706,19 +706,19 @@ The larger value. The upper one stays when they match.
 
 #### `.clamp ( Ord a => a a a -- a ) ::`
 
-Lower bound, upper bound, then the value. A value outside the bounds becomes the nearer bound.
+Value, lower bound, then upper bound. A value outside the bounds becomes the nearer bound.
 
 ```ply
-2 4 5 clamp  ' => 4
+5 2 4 clamp  ' => 4
 ```
 
 #### `.between ( Ord a => a a a -- Bool ) ::`
 
-Lower bound, upper bound, then the value. True when the value is within both bounds inclusive.
+Value, lower bound, then upper bound. True when the value is within both bounds inclusive.
 
 ```ply
-2 4 3 between  ' => true
-2 4 5 between  ' => false
+3 2 4 between  ' => true
+5 2 4 between  ' => false
 ```
 
 #### `.compare ( Ord a => a a -- Ordering ) ::`
