@@ -1,11 +1,9 @@
 '' Monoids equipped with an inverse operation (Group, invert).
 
-( Group, invert ) @
-
-"Monoid" ( Monoid ) ~
+.use "Monoid" Monoid ;
 
 '' A monoid whose concat has an inverse. No prelude type is an instance.
-.Group ( g. Monoid g =>
+..class Monoid g => Group g
   '' The value that concats back to empty.
   .invert ( g -- g )
-) &
+;

@@ -1,26 +1,26 @@
 '' Standard prelude for Ply. Re-exports core algebraic, numeric, logical, and container typeclasses along with their built-in instances.
 
-"Alt" @
-"Alternative" @
-"Applicative" @
-"Apply" @
-"Bifunctor" @
-"Chain" @
-"Composition" @
-"Filterable" @
-"Foldable" @
-"Fractional" @
-"Functor" @
-"Group" @
-"Logical" @
-"Monad" @
-"Monoid" @
-"Number" @
-"Ord" @
-"Plus" @
-"Remainder" @
-"Semigroup" @
-"Setoid" @
-"Show" @
-"Traversable" @
-"Types" @
+..use "Alt" * ;
+..use "Alternative" * ;
+..use "Applicative" * ;
+..use "Apply" * ;
+..use "Bifunctor" * ;
+..use "Chain" * ;
+..use "Composition" * ;
+..use "Filterable" * ;
+..use "Foldable" * ;
+..use "Fractional" * ;
+..use "Functor" * ;
+..use "Group" * ;
+..use "Logical" * ;
+..use "Monad" * ;
+..use "Monoid" * ;
+..use "Number" * ;
+..use "Ord" * ;
+..use "Plus" * ;
+..use "Remainder" * ;
+..use "Semigroup" * ;
+..use "Setoid" * ;
+..use "Show" * ;
+..use "Traversable" * ;
+..use "Types" * ;

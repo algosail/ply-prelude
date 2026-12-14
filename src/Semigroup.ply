@@ -1,42 +1,45 @@
 '' Associative concatenation (Semigroup, concat) for Str, Unit, Array, and Ordering.
 
-( Semigroup, concat ) @
-
-"Types" ( Ordering, LT, EQ, GT ) ~
+.use "Types" Ordering LT EQ GT ;
 
 '' Join the lower value with the upper one.
-.Semigroup ( a.
+..class Semigroup a
   '' The lower value joined with the upper one.
   .concat ( a a -- a )
-) &
+;
 
-"concat string" < "foobaz" > [ "foo" "baz" concat ] ??
-"concat unit" < unit > [ unit unit concat ] ?
-"concat array" < < 1 2 3 4 > > [ < 1 2 > < 3 4 > concat ] ??
-"concat ordering" < LT > [ EQ LT concat ] ?
+.example "concat string" < "foobaz" > "foo" "baz" concat ;
 
-' ..................................................................................................
+.test "concat unit" < unit > unit unit concat ;
 
-( Semigroup Str ) [ .concat concat_str ] #
+.example "concat array" < < 1 2 3 4 > > < 1 2 > < 3 4 > concat ;
 
-.concat_str ( Str Str -- Str ) **
+.test "concat ordering" < LT > EQ LT concat ;
 
 ' ..................................................................................................
+.impl Semigroup Str
+  .concat concat_str
+;
 
-( Semigroup Unit ) [ .concat [ drop2 unit ] ] #
-
-' ..................................................................................................
-
-( Semigroup (Array a) ) [ .concat concat_array ] #
-
-.concat_array ( (Array a) (Array a) -- (Array a) ) **
+.foreign concat_str ( Str Str -- Str ) ;
 
 ' ..................................................................................................
+.impl Semigroup Unit
+  .concat [ drop2 unit ]
+;
 
-( Semigroup Ordering ) [
+' ..................................................................................................
+.impl Semigroup (Array a)
+  .concat concat_array
+;
+
+.foreign concat_array ( (Array a) (Array a) -- (Array a) ) ;
+
+' ..................................................................................................
+.impl Semigroup Ordering
   .concat [
     LT _ -> drop,
     GT _ -> drop,
     EQ _ -> swap drop
   ]
-] #
+;

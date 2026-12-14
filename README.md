@@ -44,10 +44,10 @@ Standard prelude for Ply. Re-exports core algebraic, numeric, logical, and conta
 - [Logical](#plylangpreludelogical): `Logical`, `and`, `or`, `not`, `truth`, `falsity`, `implies`
 - [Monad](#plylangpreludemonad): `Monad`
 - [Monoid](#plylangpreludemonoid): `Monoid`, `empty`, `whenMonoid`
-- [Number](#plylangpreludenumber): `Number`, `add`, `sub`, `mul`, `sign`, `zero`, `one`, `negate`, `abs`, `inc`, `dec`
+- [Number](#plylangpreludenumber): `Number`, `add`, `sub`, `mul`, `zero`, `one`, `inc`, `dec`, `negate`, `sign`, `abs`
 - [Ord](#plylangpreludeord): `Ord`, `lte`, `lt`, `gt`, `gte`, `min`, `max`, `clamp`, `between`, `compare`
 - [Plus](#plylangpreludeplus): `Plus`, `emptyAlt`, `oneOf`
-- [Remainder](#plylangpreluderemainder): `Remainder`, `quotRem`, `quot`, `rem`, `divMod`, `div`, `mod`
+- [Remainder](#plylangpreluderemainder): `Remainder`, `quotRem`, `divMod`, `quot`, `rem`, `div`, `mod`
 - [Semigroup](#plylangpreludesemigroup): `Semigroup`, `concat`
 - [Setoid](#plylangpreludesetoid): `Setoid`, `equal`, `notEqual`
 - [Show](#plylangpreludeshow): `Show`, `show`
@@ -62,7 +62,7 @@ Associative choice over type constructors (Alt) and its Array instance.
 
 ### Classes
 
-#### `.Alt ( f. Functor f => ) &`
+#### `.class Functor f => Alt f ;`
 
 Keep the lower value when it is a result, otherwise the upper one.
 An array keeps both, lower first.
@@ -85,7 +85,7 @@ Applicative choice with an empty element (Alternative) and conditional guard.
 
 ### Classes
 
-#### `.Alternative ( f. Applicative f, Plus f => ) &`
+#### `.class Applicative f, Plus f => Alternative f ;`
 
 One constraint brings of, alt, and emptyAlt.
 
@@ -95,7 +95,7 @@ One constraint brings of, alt, and emptyAlt.
 
 ### Words
 
-#### `.guard ( Alternative f => Bool -- ( f Unit ) ) ::`
+#### `.def guard ( Alternative f => Bool -- ( f Unit ) ) ;`
 
 Returns unit wrapped in the container when true, or emptyAlt when false.
 
@@ -107,7 +107,7 @@ Lifting pure values into type constructors (Applicative), plus append and prepen
 
 ### Classes
 
-#### `.Applicative ( f. Apply f => ) &`
+#### `.class Apply f => Applicative f ;`
 
 Put one value into the container.
 
@@ -119,11 +119,11 @@ Put one value into the container.
 
 ### Words
 
-#### `.append ( Applicative f, Semigroup ( f a ) => ( f a ) a -- ( f a ) ) ::`
+#### `.def append ( Applicative f, Semigroup ( f a ) => ( f a ) a -- ( f a ) ) ;`
 
 The container with this value joined after it.
 
-#### `.prepend ( Applicative f, Semigroup ( f a ) => ( f a ) a -- ( f a ) ) ::`
+#### `.def prepend ( Applicative f, Semigroup ( f a ) => ( f a ) a -- ( f a ) ) ;`
 
 The container with this value joined before it.
 
@@ -135,7 +135,7 @@ Applying wrapped quotations inside containers (Apply), plus lift2, lift3, apFirs
 
 ### Classes
 
-#### `.Apply ( f. Functor f => ) &`
+#### `.class Functor f => Apply f ;`
 
 Apply a container of quotations. The quotations are on top.
 
@@ -147,21 +147,21 @@ Apply a container of quotations. The quotations are on top.
 
 ### Words
 
-#### `.lift2 ( Apply f => ( f a ) ( f b ) ( a b -- c ) -- ( f c ) ) ::`
+#### `.def lift2 ( Apply f => ( f a ) ( f b ) ( a b -- c ) -- ( f c ) ) ;`
 
 Pass two container values, from the bottom upward, to one quotation.
 map takes the lower value. ap takes the upper one. The quotation stays uncurried.
 
-#### `.lift3 ( Apply f => ( f a ) ( f b ) ( f c ) ( a b c -- d ) -- ( f d ) ) ::`
+#### `.def lift3 ( Apply f => ( f a ) ( f b ) ( f c ) ( a b c -- d ) -- ( f d ) ) ;`
 
 Pass three container values, from the bottom upward, to one quotation.
 map takes the first value. ap takes the other two. The quotation stays uncurried.
 
-#### `.apFirst ( Apply f => ( f a ) ( f b ) -- ( f a ) ) ::`
+#### `.def apFirst ( Apply f => ( f a ) ( f b ) -- ( f a ) ) ;`
 
 Keep the lower container's value. The upper container still runs.
 
-#### `.apSecond ( Apply f => ( f a ) ( f b ) -- ( f b ) ) ::`
+#### `.def apSecond ( Apply f => ( f a ) ( f b ) -- ( f b ) ) ;`
 
 Keep the upper container's value. The lower container still runs.
 
@@ -173,7 +173,7 @@ Mapping over two-parameter type constructors (Bifunctor, mapLeft, mapRight).
 
 ### Classes
 
-#### `.Bifunctor ( f. ) &`
+#### `.class Bifunctor f ;`
 
 Map both parameters. The left quotation is under the right one.
 
@@ -181,11 +181,11 @@ Map both parameters. The left quotation is under the right one.
 
 ### Words
 
-#### `.mapLeft ( Bifunctor f => ( f a c ) ( a -- b ) -- ( f b c ) ) ::`
+#### `.def mapLeft ( Bifunctor f => ( f a c ) ( a -- b ) -- ( f b c ) ) ;`
 
 Apply a quotation to the left parameter.
 
-#### `.mapRight ( Bifunctor f => ( f a c ) ( c -- b ) -- ( f a b ) ) ::`
+#### `.def mapRight ( Bifunctor f => ( f a c ) ( c -- b ) -- ( f a b ) ) ;`
 
 Apply a quotation to the right parameter.
 
@@ -197,7 +197,7 @@ Sequential composition and flattening of nested containers (Chain, chain, join).
 
 ### Classes
 
-#### `.Chain ( f. Apply f => ) &`
+#### `.class Apply f => Chain f ;`
 
 Apply a quotation that returns a container, and join the results. The quotation is on top.
 
@@ -213,7 +213,7 @@ Apply a quotation that returns a container, and join the results. The quotation 
 
 ### Words
 
-#### `.join ( Chain f => ( f ( f a ) ) -- ( f a ) ) ::`
+#### `.def join ( Chain f => ( f ( f a ) ) -- ( f a ) ) ;`
 
 One layer removed. The inner container is the result.
 
@@ -229,19 +229,19 @@ Quotation composition, identity, and currying helpers (compose, id, curry2, curr
 
 ### Words
 
-#### `.compose ( ( a -- b ) ( b -- c ) -- ( a -- c ) ) ::`
+#### `.def compose ( ( a -- b ) ( b -- c ) -- ( a -- c ) ) ;`
 
 Runs the lower quotation first and the upper one second.
 
-#### `.id ( -- ( a -- a ) ) ::`
+#### `.def id ( -- ( a -- a ) ) ;`
 
 A quotation that returns its input.
 
-#### `.curry2 ( ( a b -- c ) -- ( a -- ( b -- c ) ) ) ::`
+#### `.def curry2 ( ( a b -- c ) -- ( a -- ( b -- c ) ) ) ;`
 
 Split a binary quotation into unary steps, so ap can take one value at a time.
 
-#### `.curry3 ( ( a b c -- d ) -- ( a -- ( b -- ( c -- d ) ) ) ) ::`
+#### `.def curry3 ( ( a b c -- d ) -- ( a -- ( b -- ( c -- d ) ) ) ) ;`
 
 Split a ternary quotation into unary steps, so ap can take one value at a time.
 
@@ -253,7 +253,7 @@ Predicate-based selection, splitting, and rejection over containers (Filterable,
 
 ### Classes
 
-#### `.Filterable ( f. ) &`
+#### `.class Filterable f ;`
 
 filter keeps values the quotation accepts.
 partition leaves the matches below and the rest on top.
@@ -272,7 +272,7 @@ partition leaves the matches below and the rest on top.
 
 ### Words
 
-#### `.reject ( Filterable f => ( f a ) ( a -- Bool ) -- ( f a ) ) ::`
+#### `.def reject ( Filterable f => ( f a ) ( a -- Bool ) -- ( f a ) ) ;`
 
 Drops values the quotation accepts, keeping the rest.
 
@@ -288,7 +288,7 @@ Left, right, and monadic folds over containers, plus size, isEmpty, sum, product
 
 ### Classes
 
-#### `.Foldable ( f. ) &`
+#### `.class Foldable f ;`
 
 fold walks from the left. The initial value sits under the quotation.
 
@@ -304,7 +304,7 @@ fold walks from the left. The initial value sits under the quotation.
 
 ### Words
 
-#### `.foldr ( Foldable f => ( f a ) b ( a b -- b ) -- b ) ::`
+#### `.def foldr ( Foldable f => ( f a ) b ( a b -- b ) -- b ) ;`
 
 Walk from the right. The initial value sits under the quotation.
 
@@ -312,7 +312,7 @@ Walk from the right. The initial value sits under the quotation.
 < 1 2 3 > 0 [ sub ] foldr  ' => 2
 ```
 
-#### `.foldM ( Monad m, Foldable f => ( f a ) b ( b a -- ( m b ) ) -- ( m b ) ) ::`
+#### `.def foldM ( Monad m, Foldable f => ( f a ) b ( b a -- ( m b ) ) -- ( m b ) ) ;`
 
 Monadic left fold. Threads an accumulator through a monadic quotation.
 
@@ -320,7 +320,7 @@ Monadic left fold. Threads an accumulator through a monadic quotation.
 < 1 2 > 0 [ add dup inc <> swap append swap append reverse ] foldM  ' => < 3 4 4 5 >
 ```
 
-#### `.traverse_ ( Applicative m, Foldable f => ( f a ) ( a -- ( m b ) ) -- ( m Unit ) ) ::`
+#### `.def traverse_ ( Applicative m, Foldable f => ( f a ) ( a -- ( m b ) ) -- ( m Unit ) ) ;`
 
 Run an applicative action for each element in order and discard the results.
 
@@ -328,7 +328,7 @@ Run an applicative action for each element in order and discard the results.
 < 1 2 > [ dup <> swap append swap append ] traverse_  ' => < unit unit unit unit >
 ```
 
-#### `.size ( Foldable f => ( f a ) -- Num ) ::`
+#### `.def size ( Foldable f => ( f a ) -- Num ) ;`
 
 How many elements. An empty structure is 0.
 
@@ -337,7 +337,7 @@ How many elements. An empty structure is 0.
 < 1 2 3 > size  ' => 3
 ```
 
-#### `.isEmpty ( Foldable f => ( f a ) -- Bool ) ::`
+#### `.def isEmpty ( Foldable f => ( f a ) -- Bool ) ;`
 
 True when the structure contains no elements.
 
@@ -346,7 +346,7 @@ True when the structure contains no elements.
 < 1 > isEmpty  ' => false
 ```
 
-#### `.sum ( Number a, Foldable f => ( f a ) -- a ) ::`
+#### `.def sum ( Number a, Foldable f => ( f a ) -- a ) ;`
 
 Sum of all numeric elements. Empty is zero.
 
@@ -354,7 +354,7 @@ Sum of all numeric elements. Empty is zero.
 < 1 2 3 > sum  ' => 6
 ```
 
-#### `.product ( Number a, Foldable f => ( f a ) -- a ) ::`
+#### `.def product ( Number a, Foldable f => ( f a ) -- a ) ;`
 
 Product of all numeric elements. Empty is one.
 
@@ -362,7 +362,7 @@ Product of all numeric elements. Empty is one.
 < 2 3 4 > product  ' => 24
 ```
 
-#### `.all ( Foldable f => ( f a ) ( a -- Bool ) -- Bool ) ::`
+#### `.def all ( Foldable f => ( f a ) ( a -- Bool ) -- Bool ) ;`
 
 True when every element suits the quotation. An empty structure is true.
 
@@ -371,7 +371,7 @@ True when every element suits the quotation. An empty structure is true.
 < 1 2 > [ 1 equal ] all  ' => false
 ```
 
-#### `.any ( Foldable f => ( f a ) ( a -- Bool ) -- Bool ) ::`
+#### `.def any ( Foldable f => ( f a ) ( a -- Bool ) -- Bool ) ;`
 
 True when one element suits the quotation. An empty structure is false.
 
@@ -380,7 +380,7 @@ True when one element suits the quotation. An empty structure is false.
 < 0 0.25 > [ 1 equal ] any  ' => false
 ```
 
-#### `.none ( Foldable f => ( f a ) ( a -- Bool ) -- Bool ) ::`
+#### `.def none ( Foldable f => ( f a ) ( a -- Bool ) -- Bool ) ;`
 
 True when no element suits the quotation. An empty structure is true.
 
@@ -389,7 +389,7 @@ True when no element suits the quotation. An empty structure is true.
 < 0 1 > [ 1 equal ] none     ' => false
 ```
 
-#### `.elem ( Setoid a, Foldable f => ( f a ) a -- Bool ) ::`
+#### `.def elem ( Setoid a, Foldable f => ( f a ) a -- Bool ) ;`
 
 True when the upper value equals some element.
 
@@ -398,7 +398,7 @@ True when the upper value equals some element.
 < "a" "b" "c" > "x" elem  ' => false
 ```
 
-#### `.intercalate ( Monoid m, Foldable f => ( f m ) m -- m ) ::`
+#### `.def intercalate ( Monoid m, Foldable f => ( f m ) m -- m ) ;`
 
 The pieces joined, with the separator between them. An empty structure is empty.
 
@@ -407,11 +407,11 @@ The pieces joined, with the separator between them. An empty structure is empty.
 < < 1 > < 2 3 > > < 0 0 > intercalate   ' => < 1 0 0 2 3 >
 ```
 
-#### `.foldMap ( Monoid m, Foldable f => ( f a ) ( a -- m ) -- m ) ::`
+#### `.def foldMap ( Monoid m, Foldable f => ( f a ) ( a -- m ) -- m ) ;`
 
 Concat each result, starting from empty.
 
-#### `.reverse ( Applicative f, Foldable f, Monoid ( f a ) => ( f a ) -- ( f a ) ) ::`
+#### `.def reverse ( Applicative f, Foldable f, Monoid ( f a ) => ( f a ) -- ( f a ) ) ;`
 
 The elements in the opposite order.
 
@@ -419,7 +419,7 @@ The elements in the opposite order.
 < 1 2 3 > reverse  ' => < 3 2 1 >
 ```
 
-#### `.sortOn ( Ord b, Applicative f, Foldable f, Monoid ( f a ) => ( f a ) ( a -- b ) -- ( f a ) ) ::`
+#### `.def sortOn ( Ord b, Applicative f, Foldable f, Monoid ( f a ) => ( f a ) ( a -- b ) -- ( f a ) ) ;`
 
 The elements ordered by the quotation, using lte on each result.
 An equal result keeps the earlier element.
@@ -428,7 +428,7 @@ An equal result keeps the earlier element.
 < < 1 > < 4 5 6 > < 2 3 > > [ size ] sortOn  ' => < < 1 > < 2 3 > < 4 5 6 > >
 ```
 
-#### `.sort ( Ord a, Applicative f, Foldable f, Monoid ( f a ) => ( f a ) -- ( f a ) ) ::`
+#### `.def sort ( Ord a, Applicative f, Foldable f, Monoid ( f a ) => ( f a ) -- ( f a ) ) ;`
 
 The elements ordered by lte. An equal element keeps the earlier place.
 
@@ -445,7 +445,7 @@ Real-valued division and rounding operations (Fractional: fdiv, floor, ceil, rou
 
 ### Classes
 
-#### `.Fractional ( a. Number a => ) &`
+#### `.class Number a => Fractional a ;`
 
 Real-valued division and rounding operations.
 
@@ -461,7 +461,7 @@ Real-valued division and rounding operations.
 
 ### Words
 
-#### `.recip ( Fractional a => a -- a ) ::`
+#### `.def recip ( Fractional a => a -- a ) ;`
 
 Multiplicative reciprocal (1 / x).
 
@@ -473,7 +473,7 @@ Structure-preserving mapping over containers (Functor, map, flap, void).
 
 ### Classes
 
-#### `.Functor ( f. ) &`
+#### `.class Functor f ;`
 
 Apply a quotation inside the container. The quotation is on top.
 
@@ -489,7 +489,7 @@ Apply a quotation inside the container. The quotation is on top.
 
 ### Words
 
-#### `.flap ( Functor f => a ( f ( a -- b ) ) -- ( f b ) ) ::`
+#### `.def flap ( Functor f => a ( f ( a -- b ) ) -- ( f b ) ) ;`
 
 Apply each quotation inside the container to the lower value.
 
@@ -497,7 +497,7 @@ Apply each quotation inside the container to the lower value.
 10 < [ 1 add ] > flap  ' => < 11 >
 ```
 
-#### `.void ( Functor f => ( f a ) -- ( f Unit ) ) ::`
+#### `.def void ( Functor f => ( f a ) -- ( f Unit ) ) ;`
 
 Replaces every value inside the container with unit.
 
@@ -513,7 +513,7 @@ Monoids equipped with an inverse operation (Group, invert).
 
 ### Classes
 
-#### `.Group ( g. Monoid g => ) &`
+#### `.class Monoid g => Group g ;`
 
 A monoid whose concat has an inverse. No prelude type is an instance.
 
@@ -527,7 +527,7 @@ Boolean algebra operations (Logical: and, or, not, truth, falsity, implies) and 
 
 ### Classes
 
-#### `.Logical ( a. ) &`
+#### `.class Logical a ;`
 
 Conjunction, disjunction, negation, and implication.
 truth and falsity are the constants, because true and false are keywords.
@@ -544,7 +544,7 @@ truth and falsity are the constants, because true and false are keywords.
 
 ### Words
 
-#### `.implies ( Logical a => a a -- a ) ::`
+#### `.def implies ( Logical a => a a -- a ) ;`
 
 The lower value implies the upper one.
 
@@ -556,7 +556,7 @@ Combined Applicative and Chain constraint (Monad) with the Array instance.
 
 ### Classes
 
-#### `.Monad ( m. Applicative m, Chain m => ) &`
+#### `.class Applicative m, Chain m => Monad m ;`
 
 One constraint brings both of and chain.
 
@@ -572,7 +572,7 @@ Semigroups with an identity element (Monoid, empty, whenMonoid) for Str, Unit, A
 
 ### Classes
 
-#### `.Monoid ( a. Semigroup a => ) &`
+#### `.class Semigroup a => Monoid a ;`
 
 The empty value of a semigroup. Concat with empty changes nothing.
 
@@ -587,7 +587,7 @@ The empty value of a semigroup. Concat with empty changes nothing.
 
 ### Words
 
-#### `.whenMonoid ( Monoid m => Bool m -- m ) ::`
+#### `.def whenMonoid ( Monoid m => Bool m -- m ) ;`
 
 Returns the value when the condition holds, or empty otherwise.
 
@@ -604,7 +604,7 @@ Numeric arithmetic (Number: add, sub, mul, zero, one, inc, dec, negate, sign, ab
 
 ### Classes
 
-#### `.Number ( a. ) &`
+#### `.class Number a ;`
 
 Ring-like numeric arithmetic: addition, subtraction, multiplication, and identities.
 
@@ -626,23 +626,23 @@ Ring-like numeric arithmetic: addition, subtraction, multiplication, and identit
 
 ### Words
 
-#### `.inc ( Number a => a -- a ) ::`
+#### `.def inc ( Number a => a -- a ) ;`
 
 Increments a number by one.
 
-#### `.dec ( Number a => a -- a ) ::`
+#### `.def dec ( Number a => a -- a ) ;`
 
 Decrements a number by one.
 
-#### `.negate ( Number a => a -- a ) ::`
+#### `.def negate ( Number a => a -- a ) ;`
 
 Additive inverse (-x).
 
-#### `.sign ( Number a, Ord a => a -- a ) ::`
+#### `.def sign ( Number a, Ord a => a -- a ) ;`
 
 Sign of a number: -1, 0, or 1.
 
-#### `.abs ( Number a, Ord a => a -- a ) ::`
+#### `.def abs ( Number a, Ord a => a -- a ) ;`
 
 Absolute value (non-negative magnitude).
 
@@ -654,7 +654,7 @@ Total ordering (Ord: lte, lt, gt, gte, min, max, clamp, between, compare) for bu
 
 ### Classes
 
-#### `.Ord ( a. Setoid a => ) &`
+#### `.class Setoid a => Ord a ;`
 
 A total order. The lower value is compared with the upper one.
 
@@ -676,19 +676,19 @@ A total order. The lower value is compared with the upper one.
 
 ### Words
 
-#### `.lt ( Ord a => a a -- Bool ) ::`
+#### `.def lt ( Ord a => a a -- Bool ) ;`
 
 True when the lower value is below the upper one.
 
-#### `.gt ( Ord a => a a -- Bool ) ::`
+#### `.def gt ( Ord a => a a -- Bool ) ;`
 
 True when the lower value is above the upper one.
 
-#### `.gte ( Ord a => a a -- Bool ) ::`
+#### `.def gte ( Ord a => a a -- Bool ) ;`
 
 True when the lower value is above the upper one, or they match.
 
-#### `.min ( Ord a => a a -- a ) ::`
+#### `.def min ( Ord a => a a -- a ) ;`
 
 The smaller value. The lower one stays when they match.
 
@@ -696,7 +696,7 @@ The smaller value. The lower one stays when they match.
 4 2 min  ' => 2
 ```
 
-#### `.max ( Ord a => a a -- a ) ::`
+#### `.def max ( Ord a => a a -- a ) ;`
 
 The larger value. The upper one stays when they match.
 
@@ -704,7 +704,7 @@ The larger value. The upper one stays when they match.
 4 2 max  ' => 4
 ```
 
-#### `.clamp ( Ord a => a a a -- a ) ::`
+#### `.def clamp ( Ord a => a a a -- a ) ;`
 
 Value, lower bound, then upper bound. A value outside the bounds becomes the nearer bound.
 
@@ -712,7 +712,7 @@ Value, lower bound, then upper bound. A value outside the bounds becomes the nea
 5 2 4 clamp  ' => 4
 ```
 
-#### `.between ( Ord a => a a a -- Bool ) ::`
+#### `.def between ( Ord a => a a a -- Bool ) ;`
 
 Value, lower bound, then upper bound. True when the value is within both bounds inclusive.
 
@@ -721,7 +721,7 @@ Value, lower bound, then upper bound. True when the value is within both bounds 
 5 2 4 between  ' => false
 ```
 
-#### `.compare ( Ord a => a a -- Ordering ) ::`
+#### `.def compare ( Ord a => a a -- Ordering ) ;`
 
 Compares two values, returning LT, EQ, or GT.
 
@@ -737,7 +737,7 @@ Identity element for Alt (Plus, emptyAlt, oneOf) with the Array instance.
 
 ### Classes
 
-#### `.Plus ( f. Alt f => ) &`
+#### `.class Alt f => Plus f ;`
 
 The value that loses to every other one. alt with it changes nothing.
 
@@ -749,7 +749,7 @@ The value that loses to every other one. alt with it changes nothing.
 
 ### Words
 
-#### `.oneOf ( Foldable t, Plus f => ( t ( f a ) ) -- ( f a ) ) ::`
+#### `.def oneOf ( Foldable t, Plus f => ( t ( f a ) ) -- ( f a ) ) ;`
 
 Folds with alt, starting from emptyAlt.
 Maybe keeps the first Just. Array appends every piece, lower first.
@@ -766,7 +766,7 @@ Truncated (quotRem, quot, rem) and floored (divMod, div, mod) division with rema
 
 ### Classes
 
-#### `.Remainder ( a. Number a => ) &`
+#### `.class Number a => Remainder a ;`
 
 Euclidean and truncated integer division with remainder.
 
@@ -785,7 +785,7 @@ Euclidean and truncated integer division with remainder.
 
 ### Words
 
-#### `.quot ( Remainder a => a a -- a ) ::`
+#### `.def quot ( Remainder a => a a -- a ) ;`
 
 Quotient truncated toward zero.
 
@@ -793,7 +793,7 @@ Quotient truncated toward zero.
 -7.5 2 quot  ' => -3
 ```
 
-#### `.rem ( Remainder a => a a -- a ) ::`
+#### `.def rem ( Remainder a => a a -- a ) ;`
 
 Remainder of truncated division (shares sign with dividend).
 
@@ -801,7 +801,7 @@ Remainder of truncated division (shares sign with dividend).
 -7.5 2 rem  ' => -1.5
 ```
 
-#### `.div ( Remainder a => a a -- a ) ::`
+#### `.def div ( Remainder a => a a -- a ) ;`
 
 Quotient floored toward negative infinity.
 
@@ -809,7 +809,7 @@ Quotient floored toward negative infinity.
 -7.5 2 div  ' => -4
 ```
 
-#### `.mod ( Remainder a => a a -- a ) ::`
+#### `.def mod ( Remainder a => a a -- a ) ;`
 
 Remainder of floored division (shares sign with divisor).
 
@@ -825,7 +825,7 @@ Associative concatenation (Semigroup, concat) for Str, Unit, Array, and Ordering
 
 ### Classes
 
-#### `.Semigroup ( a. ) &`
+#### `.class Semigroup a ;`
 
 Join the lower value with the upper one.
 
@@ -851,7 +851,7 @@ Value equality (Setoid, equal, notEqual) for built-in types, Ordering, and Array
 
 ### Classes
 
-#### `.Setoid ( a. ) &`
+#### `.class Setoid a ;`
 
 Decide whether two values are equal.
 
@@ -869,7 +869,7 @@ Decide whether two values are equal.
 
 ### Words
 
-#### `.notEqual ( Setoid a => a a -- Bool ) ::`
+#### `.def notEqual ( Setoid a => a a -- Bool ) ;`
 
 True when the two values do not match.
 
@@ -886,7 +886,7 @@ Human-readable text conversion (Show, show) for built-in types, Ordering, and Ar
 
 ### Classes
 
-#### `.Show ( a. ) &`
+#### `.class Show a ;`
 
 Render a value as text.
 
@@ -914,7 +914,7 @@ Effectful in-order traversal and sequencing over containers (Traversable, traver
 
 ### Classes
 
-#### `.Traversable ( f. Foldable f, Functor f => ) &`
+#### `.class Foldable f, Functor f => Traversable f ;`
 
 Visit each value with a quotation that returns an applicative result, and collect those results in order.
 
@@ -930,7 +930,7 @@ Visit each value with a quotation that returns an applicative result, and collec
 
 ### Words
 
-#### `.sequence ( Applicative f, Traversable t => ( t ( f a ) ) -- ( f ( t a ) ) ) ::`
+#### `.def sequence ( Applicative f, Traversable t => ( t ( f a ) ) -- ( f ( t a ) ) ) ;`
 
 The applicative of the traversable. The inner values stay in order.
 
@@ -946,7 +946,7 @@ Ordering sum type (LT, EQ, GT) and runtime type-check instances for built-in typ
 
 ### Types
 
-#### `.Ordering ( LT | EQ | GT ) ;`
+#### `.data Ordering | LT | EQ | GT ;`
 
 LT is below EQ. EQ is below GT.
 

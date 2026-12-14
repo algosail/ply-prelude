@@ -1,27 +1,26 @@
 '' Sequential composition and flattening of nested containers (Chain, chain, join).
 
-( Chain, chain, join ) @
-
-"Apply" ( Apply ) ~
-"Applicative" ( append ) ~
-"Number" ( mul ) ~
+.use "Apply" Apply ;
+.use "Applicative" append ;
+.use "Number" mul ;
 
 '' Apply a quotation that returns a container, and join the results. The quotation is on top.
-.Chain ( f. Apply f =>
+..class Apply f => Chain f
   '' The containers the quotation returns, joined into one.
   .chain ( (f a) (a -- (f b)) -- (f b) )
-) &
+;
 
-"chain" < < 1 10 > > [ < 1 > [ dup 10 mul swap <> swap append swap append ] chain ] ??
+.example "chain" < < 1 10 > > < 1 > [ dup 10 mul swap <> swap append swap append ] chain ;
 
 '' One layer removed. The inner container is the result.
-.join ( Chain f => (f (f a)) -- (f a) )
-[ [] chain ] ::
+..def join ( Chain f => (f (f a)) -- (f a) ) [] chain ;
 
-"join" < < 1 2 3 > > [ < < 1 > < 2 3 > > join ] ??
-"join empty" < <> > [ < <> <> > join ] ?
+.example "join" < < 1 2 3 > > < < 1 > < 2 3 > > join ;
 
-( Chain Array )
-[ .chain chain_array ] #
+.test "join empty" < <> > < <> <> > join ;
 
-.chain_array ( (Array a) (a -- (Array b)) -- (Array b) ) **
+.impl Chain Array
+  .chain chain_array
+;
+
+.foreign chain_array ( (Array a) (a -- (Array b)) -- (Array b) ) ;

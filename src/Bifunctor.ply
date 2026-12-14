@@ -1,17 +1,13 @@
 '' Mapping over two-parameter type constructors (Bifunctor, mapLeft, mapRight).
 
-( Bifunctor, bimap, mapLeft, mapRight ) @
-
 '' Map both parameters. The left quotation is under the right one.
-.Bifunctor ( f.
+..class Bifunctor f
   '' Left quotation under the right one.
   .bimap ( (f a c) (a -- b) (c -- d) -- (f b d) )
-) &
+;
 
 '' Apply a quotation to the left parameter.
-.mapLeft ( Bifunctor f => (f a c) (a -- b) -- (f b c) )
-[ [] bimap ] ::
+..def mapLeft ( Bifunctor f => (f a c) (a -- b) -- (f b c) ) [] bimap ;
 
 '' Apply a quotation to the right parameter.
-.mapRight ( Bifunctor f => (f a c) (c -- b) -- (f a b) )
-[ [] swap bimap ] ::
+..def mapRight ( Bifunctor f => (f a c) (c -- b) -- (f a b) ) [] swap bimap ;

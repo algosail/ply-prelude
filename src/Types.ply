@@ -1,48 +1,50 @@
 '' Ordering sum type (LT, EQ, GT) and runtime type-check instances for built-in types.
 
-( Ordering, LT, EQ, GT ) @
+' ..................................................................................................
+.impl Nullary Str
+  .checkNullary is_str
+;
+
+.foreign is_str ( a -- Bool ) ;
 
 ' ..................................................................................................
+.impl Nullary Num
+  .checkNullary is_num
+;
 
-( Nullary Str ) [ .checkNullary is_str ] #
-
-.is_str ( a -- Bool ) **
-
-' ..................................................................................................
-
-( Nullary Num ) [ .checkNullary is_num ] #
-
-.is_num ( a -- Bool ) **
+.foreign is_num ( a -- Bool ) ;
 
 ' ..................................................................................................
+.impl Nullary Int
+  .checkNullary is_int
+;
 
-( Nullary Int ) [ .checkNullary is_int ] #
-
-.is_int ( a -- Bool ) **
-
-' ..................................................................................................
-
-( Nullary Bool ) [ .checkNullary is_bool ] #
-
-.is_bool ( a -- Bool ) **
+.foreign is_int ( a -- Bool ) ;
 
 ' ..................................................................................................
+.impl Nullary Bool
+  .checkNullary is_bool
+;
 
-( Nullary Unit ) [ .checkNullary is_unit ] #
-
-.is_unit ( a -- Bool ) **
+.foreign is_bool ( a -- Bool ) ;
 
 ' ..................................................................................................
+.impl Nullary Unit
+  .checkNullary is_unit
+;
 
-( Unary Array ) [
+.foreign is_unit ( a -- Bool ) ;
+
+' ..................................................................................................
+.impl Unary Array
   .checkUnary is_array
   .checkUnary_1 is_array_1
-] #
+;
 
-.is_array ( b -- Bool ) **
-.is_array_1 ( (Array a) (a -- Bool) -- Bool ) **
+.foreign is_array ( b -- Bool ) ;
+
+.foreign is_array_1 ( (Array a) (a -- Bool) -- Bool ) ;
 
 ' ..................................................................................................
-
 '' LT is below EQ. EQ is below GT.
-.Ordering ( LT | EQ | GT ) ;
+..data Ordering | LT | EQ | GT ;

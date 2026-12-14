@@ -1,111 +1,109 @@
 '' Total ordering (Ord: lte, lt, gt, gte, min, max, clamp, between, compare) for built-in types and arrays.
 
-( Ord, lte, lt, gt, gte, min, max, clamp, between, compare ) @
-
-"Setoid" ( Setoid, equal ) ~
-"Logical" ( and, not, or ) ~
-"Types" ( Ordering, LT, EQ, GT ) ~
+.use "Setoid" Setoid equal ;
+.use "Logical" and not or ;
+.use "Types" Ordering LT EQ GT ;
 
 '' A total order. The lower value is compared with the upper one.
-.Ord ( a. Setoid a =>
+..class Setoid a => Ord a
   '' True when the lower value is below the upper one, or they match.
   .lte ( a a -- Bool )
-) &
+;
 
-"lte str" < true > [ "bar" "foo" lte ] ??
+.example "lte str" < true > "bar" "foo" lte ;
 
 '' True when the lower value is below the upper one.
-.lt ( Ord a => a a -- Bool )
-[ swap lte [ false ] [ true ] if ] ::
+..def lt ( Ord a => a a -- Bool ) swap lte [ false ] [ true ] if ;
 
 '' True when the lower value is above the upper one.
-.gt ( Ord a => a a -- Bool )
-[ swap lt ] ::
+..def gt ( Ord a => a a -- Bool ) swap lt ;
 
 '' True when the lower value is above the upper one, or they match.
-.gte ( Ord a => a a -- Bool )
-[ swap lte ] ::
+..def gte ( Ord a => a a -- Bool ) swap lte ;
 
 '' The smaller value. The lower one stays when they match.
-.min ( Ord a => a a -- a )
-[ dup2 lte [ drop ] [ swap drop ] if ] ::
+..def min ( Ord a => a a -- a ) dup2 lte [ drop ] [ swap drop ] if ;
 
-"min num" < 2 > [ 4 2 min ] ??
+.example "min num" < 2 > 4 2 min ;
 
 '' The larger value. The upper one stays when they match.
-.max ( Ord a => a a -- a )
-[ dup2 lte [ swap drop ] [ drop ] if ] ::
+..def max ( Ord a => a a -- a ) dup2 lte [ swap drop ] [ drop ] if ;
 
-"max num" < 4 > [ 4 2 max ] ??
+.example "max num" < 4 > 4 2 max ;
 
 '' Value, lower bound, then upper bound. A value outside the bounds becomes the nearer bound.
-.clamp ( Ord a => a a a -- a )
-[ [ max ] dip min ] ::
+..def clamp ( Ord a => a a a -- a ) [ max ] dip min ;
 
-"clamp num" < 4 > [ 5 2 4 clamp ] ??
+.example "clamp num" < 4 > 5 2 4 clamp ;
 
 '' Value, lower bound, then upper bound. True when the value is within both bounds inclusive.
-.between ( Ord a => a a a -- Bool )
-[ rot dup [ swap lte ] dip swap [ lte ] dip and ] ::
+..def between ( Ord a => a a a -- Bool ) rot dup [ swap lte ] dip swap [ lte ] dip and ;
 
-"between inside" < true > [ 3 2 4 between ] ??
-"between low" < true > [ 2 2 4 between ] ?
-"between high" < true > [ 4 2 4 between ] ?
-"between below" < false > [ 1 2 4 between ] ?
-"between above" < false > [ 5 2 4 between ] ??
+.example "between inside" < true > 3 2 4 between ;
+
+.test "between low" < true > 2 2 4 between ;
+
+.test "between high" < true > 4 2 4 between ;
+
+.test "between below" < false > 1 2 4 between ;
+
+.example "between above" < false > 5 2 4 between ;
 
 '' Compares two values, returning LT, EQ, or GT.
-.compare ( Ord a => a a -- Ordering )
-[ dup2 lte [ equal [ EQ ] [ LT ] if ] [ drop2 GT ] if ] ::
+..def compare ( Ord a => a a -- Ordering )
+  dup2 lte [ equal [ EQ ] [ LT ] if ] [ drop2 GT ] if
+;
 
-"compare num" < GT > [ 5 2 compare ] ??
+.example "compare num" < GT > 5 2 compare ;
 
+.impl Ord Str
+  .lte lte_str
+;
 
-( Ord Str )
-[ .lte lte_str ] #
+.foreign lte_str ( Str Str -- Bool ) ;
 
-.lte_str ( Str Str -- Bool ) **
+.impl Ord Num
+  .lte lte_num
+;
 
+.foreign lte_num ( Num Num -- Bool ) ;
 
-( Ord Num )
-[ .lte lte_num ] #
+.impl Ord Int
+  .lte lte_int
+;
 
-.lte_num ( Num Num -- Bool ) **
+.foreign lte_int ( Int Int -- Bool ) ;
 
+.impl Ord Bool
+  .lte [ swap not or ]
+;
 
-( Ord Int )
-[ .lte lte_int ] #
+.test "lte bool false true" < true > false true lte ;
 
-.lte_int ( Int Int -- Bool ) **
+.test "lte bool true false" < false > true false lte ;
 
+.impl Ord Unit
+  .lte [ drop2 true ]
+;
 
-( Ord Bool )
-[ .lte [ swap not or ] ] #
+.test "lte unit" < true > unit unit lte ;
 
-"lte bool false true" < true > [ false true lte ] ?
-"lte bool true false" < false > [ true false lte ] ?
+.impl Ord a => Ord (Array a)
+  .lte lte_array
+;
 
+.foreign lte_array ( Ord a => (Array a) (Array a) -- Bool ) ;
 
-( Ord Unit )
-[ .lte [ drop2 true ] ] #
-
-"lte unit" < true > [ unit unit lte ] ?
-
-
-( Ord a => Ord (Array a) )
-[ .lte lte_array ] #
-
-.lte_array ( Ord a => (Array a) (Array a) -- Bool ) **
-
-
-( Ord Ordering )
-[ .lte [
+.impl Ord Ordering
+  .lte [
     dup2 equal
       [ drop2 true ]
       [ swap LT equal
         [ drop true ] [ GT equal ] if
       ] if
-  ] ] #
+  ]
+;
 
-"clamp low" < 2 > [ 1 2 4 clamp ] ?
-"clamp mid" < 3 > [ 3 2 4 clamp ] ?
+.test "clamp low" < 2 > 1 2 4 clamp ;
+
+.test "clamp mid" < 3 > 3 2 4 clamp ;

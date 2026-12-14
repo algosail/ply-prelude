@@ -1,31 +1,33 @@
 '' Semigroups with an identity element (Monoid, empty, whenMonoid) for Str, Unit, Array, and Ordering.
 
-( Monoid, empty, whenMonoid ) @
-
-"Semigroup" ( Semigroup ) ~
-"Types" ( Ordering, EQ ) ~
+.use "Semigroup" Semigroup ;
+.use "Types" Ordering EQ ;
 
 '' The empty value of a semigroup. Concat with empty changes nothing.
-.Monoid ( a. Semigroup a =>
+..class Semigroup a => Monoid a
   '' The value concat leaves unchanged.
   .empty ( -- a )
-) &
+;
 
 '' Returns the value when the condition holds, or empty otherwise.
-.whenMonoid ( Monoid m => Bool m -- m )
-[ swap [ ] [ drop empty ] if ] ::
+..def whenMonoid ( Monoid m => Bool m -- m ) swap [ ] [ drop empty ] if ;
 
-"whenMonoid true" < "hi" > [ true "hi" whenMonoid ] ??
-"whenMonoid false" < "" > [ false "hi" whenMonoid ] ??
+.example "whenMonoid true" < "hi" > true "hi" whenMonoid ;
 
-( Monoid Str )
-[ .empty [ "" ] ] #
+.example "whenMonoid false" < "" > false "hi" whenMonoid ;
 
-( Monoid Unit )
-[ .empty [ unit ] ] #
+.impl Monoid Str
+  .empty [ "" ]
+;
 
-( Monoid (Array a) )
-[ .empty [ <> ] ] #
+.impl Monoid Unit
+  .empty [ unit ]
+;
 
-( Monoid Ordering )
-[ .empty [ EQ ] ] #
+.impl Monoid (Array a)
+  .empty [ <> ]
+;
+
+.impl Monoid Ordering
+  .empty [ EQ ]
+;

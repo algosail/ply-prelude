@@ -1,31 +1,27 @@
 '' Structure-preserving mapping over containers (Functor, map, flap, void).
 
-( Functor, map, flap, void ) @
-
-"Number" ( mul, add ) ~
+.use "Number" mul add ;
 
 '' Apply a quotation inside the container. The quotation is on top.
-.Functor ( f.
+..class Functor f
   '' The container of results. The quotation is on top.
   .map ( (f a) (a -- b) -- (f b) )
-) &
+;
 
-"map" < < 10 20 > > [ < 1 2 > [ 10 mul ] map ] ??
+.example "map" < < 10 20 > > < 1 2 > [ 10 mul ] map ;
 
 '' Apply each quotation inside the container to the lower value.
-.flap ( Functor f => a (f (a -- b)) -- (f b) )
-[ swap [ swap call ] cons map ] ::
+..def flap ( Functor f => a (f (a -- b)) -- (f b) ) swap [ swap call ] cons map ;
 
-"flap" < < 11 > > [ 10 < [ 1 add ] > flap ] ??
+.example "flap" < < 11 > > 10 < [ 1 add ] > flap ;
 
 '' Replaces every value inside the container with unit.
-.void ( Functor f => (f a) -- (f Unit) )
-[ [ drop unit ] map ] ::
+..def void ( Functor f => (f a) -- (f Unit) ) [ drop unit ] map ;
 
-"void" < < unit unit > > [ < 1 2 > void ] ??
+.example "void" < < unit unit > > < 1 2 > void ;
 
+.impl Functor Array
+  .map map_array
+;
 
-( Functor Array )
-[ .map map_array ] #
-
-.map_array ( (Array a) (a -- b) -- (Array b) ) **
+.foreign map_array ( (Array a) (a -- b) -- (Array b) ) ;

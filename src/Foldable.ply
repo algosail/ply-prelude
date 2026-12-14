@@ -1,214 +1,231 @@
 '' Left, right, and monadic folds over containers, plus size, isEmpty, sum, product, predicates, reverse, and stable sort.
 
-(
-  Foldable, fold, foldr, foldM, traverse_,
-  size, isEmpty, sum, product,
-  all, any, none, elem, intercalate, foldMap, reverse, sortOn, sort
-) @
-
-"Setoid" ( Setoid, equal ) ~
-"Monoid" ( Monoid, empty ) ~
-"Apply" ( apFirst ) ~
-"Applicative" ( Applicative, of, append, prepend ) ~
-"Chain" ( chain ) ~
-"Monad" ( Monad ) ~
-"Composition" ( id ) ~
-"Ord" ( Ord, lt, lte ) ~
-"Number" ( Number, add, sub, mul, zero, one, inc ) ~
-"Logical" ( and, or, not ) ~
-"Semigroup" ( concat ) ~
-"Filterable" ( filter ) ~
+.use "Setoid" Setoid equal ;
+.use "Monoid" Monoid empty ;
+.use "Apply" apFirst ;
+.use "Applicative" Applicative of append prepend ;
+.use "Chain" chain ;
+.use "Monad" Monad ;
+.use "Composition" id ;
+.use "Ord" Ord lt lte ;
+.use "Number" Number add sub mul zero one inc ;
+.use "Logical" and or not ;
+.use "Semigroup" concat ;
+.use "Filterable" filter ;
 
 '' fold walks from the left. The initial value sits under the quotation.
-.Foldable ( f.
+..class Foldable f
   '' Walk from the left. The initial value sits under the quotation.
   .fold ( (f a) b (b a -- b) -- b )
-) &
+;
 
-"fold" < 3 > [ < 1 2 > 0 [ add ] fold ] ??
-
+.example "fold" < 3 > < 1 2 > 0 [ add ] fold ;
 
 '' Walk from the right. The initial value sits under the quotation.
-.foldr ( Foldable f => (f a) b (a b -- b) -- b )
-[ .applyStep ( b a (a b -- b) (b -- b) -- b )
-  [ [ swapd call ] dip call ] ::
-  .step ( (b -- b) a (a b -- b) -- (b -- b) )
-  [ rot [ applyStep ] cons cons cons ] ::
-  swapd [ step ] cons id swap fold call ] ::
+..def foldr ( Foldable f => (f a) b (a b -- b) -- b )
+  .def applyStep ( b a (a b -- b) (b -- b) -- b ) [ swapd call ] dip call ;
+   .def step ( (b -- b) a (a b -- b) -- (b -- b) ) rot [ applyStep ] cons cons cons ;
+   swapd [ step ] cons id swap fold call
+;
 
-"foldr" < 2 > [ < 1 2 3 > 0 [ sub ] foldr ] ??
-"foldr empty" < 9 > [ <> 9 [ sub ] foldr ] ?
+.example "foldr" < 2 > < 1 2 3 > 0 [ sub ] foldr ;
 
+.test "foldr empty" < 9 > <> 9 [ sub ] foldr ;
 
 '' Monadic left fold. Threads an accumulator through a monadic quotation.
-.foldM ( Monad m, Foldable f => (f a) b (b a -- (m b)) -- (m b) )
-[ [ of ] dip [ cons chain ] cons fold ] ::
+..def foldM ( Monad m, Foldable f => (f a) b (b a -- (m b)) -- (m b) )
+  [ of ] dip [ cons chain ] cons fold
+;
 
-"foldM array" < < 3 4 4 5 > > [ < 1 2 > 0 [ add dup inc <> swap append swap append reverse ] foldM ] ??
-
+.example "foldM array" < < 3 4 4 5 > >
+  < 1 2 > 0 [ add dup inc <> swap append swap append reverse ] foldM
+;
 
 '' Run an applicative action for each element in order and discard the results.
-.traverse_ ( Applicative m, Foldable f => (f a) (a -- (m b)) -- (m Unit) )
-[ [ call apFirst ] cons unit of swap fold ] ::
+..def traverse_ ( Applicative m, Foldable f => (f a) (a -- (m b)) -- (m Unit) )
+  [ call apFirst ] cons unit of swap fold
+;
 
-"traverse_ array" < < unit unit unit unit > > [ < 1 2 > [ dup <> swap append swap append ] traverse_ ] ??
-"traverse_ empty" < < unit > > [ < 1 > [ drop false ] filter [ <> swap append ] traverse_ ] ?
+.example "traverse_ array" < < unit unit unit unit > >
+  < 1 2 > [ dup <> swap append swap append ] traverse_
+;
 
+.test "traverse_ empty" < < unit > > < 1 > [ drop false ] filter [ <> swap append ] traverse_ ;
 
 '' How many elements. An empty structure is 0.
-.size ( Foldable f => (f a) -- Num )
-[ Array -> size_array,
-  _ -> 0 [ drop inc ] fold ] ::
+..def size ( Foldable f => (f a) -- Num )
+  Array -> size_array,
+   _ -> 0 [ drop inc ] fold
+;
 
-.size_array ( (Array a) -- Num ) **
+.foreign size_array ( (Array a) -- Num ) ;
 
-"size of empty" < 0 > [ <> size ] ??
-"size of three" < 3 > [ < 1 2 3 > size ] ??
+.example "size of empty" < 0 > <> size ;
 
+.example "size of three" < 3 > < 1 2 3 > size ;
 
 '' True when the structure contains no elements.
-.isEmpty ( Foldable f => (f a) -- Bool )
-[ size 0 equal ] ::
+..def isEmpty ( Foldable f => (f a) -- Bool ) size 0 equal ;
 
-"isEmpty empty" < true > [ <> isEmpty ] ??
-"isEmpty non-empty" < false > [ < 1 > isEmpty ] ??
+.example "isEmpty empty" < true > <> isEmpty ;
 
+.example "isEmpty non-empty" < false > < 1 > isEmpty ;
 
 '' Sum of all numeric elements. Empty is zero.
-.sum ( Number a, Foldable f => (f a) -- a )
-[ zero [ add ] fold ] ::
+..def sum ( Number a, Foldable f => (f a) -- a ) zero [ add ] fold ;
 
-"sum" < 6 > [ < 1 2 3 > sum ] ??
-"sum empty" < 0 > [ < 1 > [ drop false ] filter sum ] ?
+.example "sum" < 6 > < 1 2 3 > sum ;
 
+.test "sum empty" < 0 > < 1 > [ drop false ] filter sum ;
 
 '' Product of all numeric elements. Empty is one.
-.product ( Number a, Foldable f => (f a) -- a )
-[ one [ mul ] fold ] ::
+..def product ( Number a, Foldable f => (f a) -- a ) one [ mul ] fold ;
 
-"product" < 24 > [ < 2 3 4 > product ] ??
-"product empty" < 1 > [ < 1 > [ drop false ] filter product ] ?
+.example "product" < 24 > < 2 3 4 > product ;
 
+.test "product empty" < 1 > < 1 > [ drop false ] filter product ;
 
 '' True when every element suits the quotation. An empty structure is true.
-.all ( Foldable f => (f a) (a -- Bool) -- Bool )
-[ Array _ -> all_array,
-  _ _ -> [ call and ] cons true swap fold ] ::
+..def all ( Foldable f => (f a) (a -- Bool) -- Bool )
+  Array _ -> all_array,
+   _ _ -> [ call and ] cons true swap fold
+;
 
-.all_array ( (Array a) (a -- Bool) -- Bool ) **
+.foreign all_array ( (Array a) (a -- Bool) -- Bool ) ;
 
-"all of empty" < true > [ <> [ drop false ] all ] ?
-"all holds" < true > [ < 1 1 > [ 1 equal ] all ] ??
-"all fails" < false > [ < 1 2 > [ 1 equal ] all ] ??
+.test "all of empty" < true > <> [ drop false ] all ;
 
+.example "all holds" < true > < 1 1 > [ 1 equal ] all ;
+
+.example "all fails" < false > < 1 2 > [ 1 equal ] all ;
 
 '' True when one element suits the quotation. An empty structure is false.
-.any ( Foldable f => (f a) (a -- Bool) -- Bool )
-[ Array _ -> any_array,
-  _ _ -> [ call or ] cons false swap fold ] ::
+..def any ( Foldable f => (f a) (a -- Bool) -- Bool )
+  Array _ -> any_array,
+   _ _ -> [ call or ] cons false swap fold
+;
 
-.any_array ( (Array a) (a -- Bool) -- Bool ) **
+.foreign any_array ( (Array a) (a -- Bool) -- Bool ) ;
 
-"any of empty" < false > [ <> [ drop true ] any ] ?
-"any holds" < true > [ < 0 1 > [ 1 equal ] any ] ??
-"any fails" < false > [ < 0 0.25 > [ 1 equal ] any ] ??
+.test "any of empty" < false > <> [ drop true ] any ;
 
+.example "any holds" < true > < 0 1 > [ 1 equal ] any ;
+
+.example "any fails" < false > < 0 0.25 > [ 1 equal ] any ;
 
 '' True when no element suits the quotation. An empty structure is true.
-.none ( Foldable f => (f a) (a -- Bool) -- Bool )
-[ any not ] ::
+..def none ( Foldable f => (f a) (a -- Bool) -- Bool ) any not ;
 
-"none of empty" < true > [ <> [ drop true ] none ] ?
-"none holds" < true > [ < 0 0.25 > [ 1 equal ] none ] ??
-"none fails" < false > [ < 0 1 > [ 1 equal ] none ] ??
+.test "none of empty" < true > <> [ drop true ] none ;
 
+.example "none holds" < true > < 0 0.25 > [ 1 equal ] none ;
+
+.example "none fails" < false > < 0 1 > [ 1 equal ] none ;
 
 '' True when the upper value equals some element.
-.elem ( Setoid a, Foldable f => (f a) a -- Bool )
-[ [ equal ] cons any ] ::
+..def elem ( Setoid a, Foldable f => (f a) a -- Bool ) [ equal ] cons any ;
 
-"elem" < true > [ < 1 2 > 2 elem ] ?
-"elem empty" < false > [ < 1 > [ drop false ] filter 1 elem ] ?
-"elem hits" < true > [ < "a" "b" "c" > "c" elem ] ??
-"elem misses" < false > [ < "a" "b" "c" > "x" elem ] ??
+.test "elem" < true > < 1 2 > 2 elem ;
 
+.test "elem empty" < false > < 1 > [ drop false ] filter 1 elem ;
+
+.example "elem hits" < true > < "a" "b" "c" > "c" elem ;
+
+.example "elem misses" < false > < "a" "b" "c" > "x" elem ;
 
 '' The pieces joined, with the separator between them. An empty structure is empty.
-.intercalate ( Monoid m, Foldable f => (f m) m -- m )
-[ .Store ( Store .empty Bool .value m ) ;
+..def intercalate ( Monoid m, Foldable f => (f m) m -- m )
+  .data Store .empty Bool .value m ;
 
-  .step ( Store m m -- Store )
-  [ rot dup empty>>
-    [ drop2 ]
-    [ value>> swap concat swap concat ]
-    if false swap Store ] ::
+   .def step ( Store m m -- Store )
+  rot dup empty>>
+     [ drop2 ]
+     [ value>> swap concat swap concat ]
+     if false swap Store ;
 
-  [ step ] cons true empty Store swap fold value>> ] ::
+   [ step ] cons true empty Store swap fold value>>
+;
 
-"intercalate empty" < "" > [ <> ", " intercalate ] ?
-"intercalate strings" < "foo, bar, baz" > [ < "foo" "bar" "baz" > ", " intercalate ] ??
-"intercalate one" < "foo" > [ < "foo" > ", " intercalate ] ?
-"intercalate arrays" < < 1 0 0 2 3 > > [ < < 1 > < 2 3 > > < 0 0 > intercalate ] ??
+.test "intercalate empty" < "" > <> ", " intercalate ;
 
+.example "intercalate strings" < "foo, bar, baz" > < "foo" "bar" "baz" > ", " intercalate ;
+
+.test "intercalate one" < "foo" > < "foo" > ", " intercalate ;
+
+.example "intercalate arrays" < < 1 0 0 2 3 > > < < 1 > < 2 3 > > < 0 0 > intercalate ;
 
 '' Concat each result, starting from empty.
-.foldMap ( Monoid m, Foldable f => (f a) (a -- m) -- m )
-[ empty swap [ call concat ] cons fold ] ::
-
+..def foldMap ( Monoid m, Foldable f => (f a) (a -- m) -- m )
+  empty swap [ call concat ] cons fold
+;
 
 '' The elements in the opposite order.
-.reverse ( Applicative f, Foldable f, Monoid (f a) => (f a) -- (f a) )
-[ Array -> reverse_array,
-  _ -> empty [ prepend ] fold ] ::
+..def reverse ( Applicative f, Foldable f, Monoid (f a) => (f a) -- (f a) )
+  Array -> reverse_array,
+   _ -> empty [ prepend ] fold
+;
 
-.reverse_array ( (Array a) -- (Array a) ) **
+.foreign reverse_array ( (Array a) -- (Array a) ) ;
 
-"reverse" < < 3 2 1 > > [ < 1 2 3 > reverse ] ??
-"reverse one" < < 1 > > [ < 1 > reverse ] ?
+.example "reverse" < < 3 2 1 > > < 1 2 3 > reverse ;
 
+.test "reverse one" < < 1 > > < 1 > reverse ;
 
 '' The elements ordered by the quotation, using lte on each result.
 '' An equal result keeps the earlier element.
-.sortOn ( Ord b, Applicative f, Foldable f, Monoid (f a) => (f a) (a -- b) -- (f a) )
-[ .Keyed ( a b. Keyed .idx Num .item a .key b ) ;
+..def sortOn ( Ord b, Applicative f, Foldable f, Monoid (f a) => (f a) (a -- b) -- (f a) )
+  .data Keyed a b .idx Num .item a .key b ;
 
-  .keyed ( (Array (Keyed a b)) a (a -- b) -- (Array (Keyed a b)) )
-  [ dupd call [ dup size ] dip2 Keyed append ] ::
+   .def keyed ( (Array (Keyed a b)) a (a -- b) -- (Array (Keyed a b)) ) dupd call [ dup size ] dip2 Keyed append ;
 
-  .compareKeyed ( Ord b => (Keyed a b) (Keyed a b) -- Num )
-  [ dup2 [ key>> ] bia lte
-    [ dup2 [ key>> ] bia swap lte
-      [ [ idx>> ] bia sub ]
-      [ drop2 -1 ]
-      if ]
-    [ drop2 1 ] if ] ::
+   .def compareKeyed ( Ord b => (Keyed a b) (Keyed a b) -- Num )
+  dup2 [ key>> ] bia lte
+     [ dup2 [ key>> ] bia swap lte
+       [ [ idx>> ] bia sub ]
+       [ drop2 -1 ]
+       if ]
+     [ drop2 1 ] if ;
 
+   [ keyed ] cons <> swap fold
+   [ compareKeyed ] sort_array
+   empty [ item>> append ] fold
+;
 
-  [ keyed ] cons <> swap fold
-  [ compareKeyed ] sort_array
-  empty [ item>> append ] fold ] ::
+.foreign sort_array ( (Array a) (a a -- Num) -- (Array a) ) ;
 
-.sort_array ( (Array a) (a a -- Num) -- (Array a) ) **
+.example "sortOn size" < < < 1 > < 2 3 > < 4 5 6 > > >
+  < < 1 > < 4 5 6 > < 2 3 > > [ size ] sortOn
+;
 
-"sortOn size" < < < 1 > < 2 3 > < 4 5 6 > > > [ < < 1 > < 4 5 6 > < 2 3 > > [ size ] sortOn ] ??
-"sortOn keeps an earlier tie" < < < 1 2 > < 3 4 > > > [ < < 1 2 > < 3 4 > > [ size ] sortOn ] ?
-"sortOn keeps a later tie" < < < 3 4 > < 1 2 > > > [ < < 3 4 > < 1 2 > > [ size ] sortOn ] ?
-"sortOn keeps separated ties" < < < 1 > < 2 3 > < 4 5 6 > < 7 8 9 > > > [ < < 4 5 6 > < 1 > < 2 3 > < 7 8 9 > > [ size ] sortOn ] ?
-"sortOn empty" < <> > [ < < 1 > > [ drop false ] filter [ size ] sortOn ] ?
-"sortOn one" < < < 1 > > > [ < < 1 > > [ size ] sortOn ] ?
+.test "sortOn keeps an earlier tie" < < < 1 2 > < 3 4 > > >
+  < < 1 2 > < 3 4 > > [ size ] sortOn
+;
+
+.test "sortOn keeps a later tie" < < < 3 4 > < 1 2 > > > < < 3 4 > < 1 2 > > [ size ] sortOn ;
+
+.test "sortOn keeps separated ties" < < < 1 > < 2 3 > < 4 5 6 > < 7 8 9 > > >
+  < < 4 5 6 > < 1 > < 2 3 > < 7 8 9 > > [ size ] sortOn
+;
+
+.test "sortOn empty" < <> > < < 1 > > [ drop false ] filter [ size ] sortOn ;
+
+.test "sortOn one" < < < 1 > > > < < 1 > > [ size ] sortOn ;
 
 '' The elements ordered by lte. An equal element keeps the earlier place.
-.sort ( Ord a, Applicative f, Foldable f, Monoid (f a) => (f a) -- (f a) )
-[ [ ] sortOn ] ::
+..def sort ( Ord a, Applicative f, Foldable f, Monoid (f a) => (f a) -- (f a) ) [ ] sortOn ;
 
-"sort numbers" < < 1 2 3 > > [ < 3 1 2 > sort ] ??
-"sort reversed" < < 1 2 3 > > [ < 3 2 1 > sort ] ?
-"sort strings" < < "a" "b" "c" > > [ < "c" "a" "b" > sort ] ??
-"sort empty" < <> > [ < 1 > [ drop false ] filter sort ] ?
-"sort one" < < 1 > > [ < 1 > sort ] ?
+.example "sort numbers" < < 1 2 3 > > < 3 1 2 > sort ;
 
+.test "sort reversed" < < 1 2 3 > > < 3 2 1 > sort ;
 
-( Foldable Array )
-[ .fold fold_array ] #
+.example "sort strings" < < "a" "b" "c" > > < "c" "a" "b" > sort ;
 
-.fold_array ( a b. (Array a) b (b a -- b) -- b ) **
+.test "sort empty" < <> > < 1 > [ drop false ] filter sort ;
+
+.test "sort one" < < 1 > > < 1 > sort ;
+
+.impl Foldable Array
+  .fold fold_array
+;
+
+.foreign fold_array ( a b. (Array a) b (b a -- b) -- b ) ;

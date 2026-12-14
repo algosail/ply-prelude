@@ -1,18 +1,17 @@
 '' Associative choice over type constructors (Alt) and its Array instance.
 
-( Alt, alt ) @
-
-"Functor" ( Functor ) ~
-"Semigroup" ( concat ) ~
+.use "Functor" Functor ;
+.use "Semigroup" concat ;
 
 '' Keep the lower value when it is a result, otherwise the upper one.
 '' An array keeps both, lower first.
-.Alt ( f. Functor f =>
+..class Functor f => Alt f
   '' The lower value when it is a result, otherwise the upper one.
   .alt ( (f a) (f a) -- (f a) )
-) &
+;
 
-( Alt Array )
-[ .alt [ concat ] ] #
+.impl Alt Array
+  .alt [ concat ]
+;
 
-"alt array" < < 1 2 3 4 > > [ < 1 2 > < 3 4 > alt ] ??
+.example "alt array" < < 1 2 3 4 > > < 1 2 > < 3 4 > alt ;

@@ -1,64 +1,67 @@
 '' Value equality (Setoid, equal, notEqual) for built-in types, Ordering, and Array.
 
-( Setoid, equal, notEqual ) @
-
-"Types" ( Ordering, LT, EQ, GT ) ~
-"Logical" ( not ) ~
+.use "Types" Ordering LT EQ GT ;
+.use "Logical" not ;
 
 '' Decide whether two values are equal.
-.Setoid ( a.
+..class Setoid a
   '' True when the two values match.
   .equal ( a a -- Bool )
-) &
+;
 
 '' True when the two values do not match.
-.notEqual ( Setoid a => a a -- Bool )
-[ equal not ] ::
+..def notEqual ( Setoid a => a a -- Bool ) equal not ;
 
-"notEqual diff" < true > [ 1 2 notEqual ] ??
-"notEqual same" < false > [ 2 2 notEqual ] ??
+.example "notEqual diff" < true > 1 2 notEqual ;
 
-' ..................................................................................................
-
-( Setoid Str ) [ .equal equal_str ] #
-
-.equal_str ( Str Str -- Bool ) **
+.example "notEqual same" < false > 2 2 notEqual ;
 
 ' ..................................................................................................
+.impl Setoid Str
+  .equal equal_str
+;
 
-( Setoid Num ) [ .equal equal_num ] #
-
-.equal_num ( Num Num -- Bool ) **
-
-' ..................................................................................................
-
-( Setoid Int ) [ .equal equal_int ] #
-
-.equal_int ( Int Int -- Bool ) **
+.foreign equal_str ( Str Str -- Bool ) ;
 
 ' ..................................................................................................
+.impl Setoid Num
+  .equal equal_num
+;
 
-( Setoid Bool ) [ .equal equal_bool ] #
-
-.equal_bool ( Bool Bool -- Bool ) **
-
-' ..................................................................................................
-
-( Setoid Unit ) [ .equal [ drop drop true ] ] #
+.foreign equal_num ( Num Num -- Bool ) ;
 
 ' ..................................................................................................
+.impl Setoid Int
+  .equal equal_int
+;
 
-( Setoid a => Setoid (Array a) ) [ .equal equal_array ] #
-
-.equal_array ( a. Setoid a => (Array a) (Array a) -- Bool ) **
+.foreign equal_int ( Int Int -- Bool ) ;
 
 ' ..................................................................................................
+.impl Setoid Bool
+  .equal equal_bool
+;
 
-( Setoid Ordering ) [
+.foreign equal_bool ( Bool Bool -- Bool ) ;
+
+' ..................................................................................................
+.impl Setoid Unit
+  .equal [ drop drop true ]
+;
+
+' ..................................................................................................
+.impl Setoid a => Setoid (Array a)
+  .equal equal_array
+;
+
+.foreign equal_array ( a. Setoid a => (Array a) (Array a) -- Bool ) ;
+
+' ..................................................................................................
+.impl Setoid Ordering
   .equal [
     LT LT -> drop drop true,
     EQ EQ -> drop drop true,
     GT GT -> drop drop true,
     _  _  -> drop drop false
   ]
-] #
+;

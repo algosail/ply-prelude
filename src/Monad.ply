@@ -1,11 +1,9 @@
 '' Combined Applicative and Chain constraint (Monad) with the Array instance.
 
-( Monad ) @
-
-"Applicative" ( Applicative ) ~
-"Chain" ( Chain ) ~
+.use "Applicative" Applicative ;
+.use "Chain" Chain ;
 
 '' One constraint brings both of and chain.
-.Monad ( m. Applicative m, Chain m => ) &
+..class Applicative m, Chain m => Monad m ;
 
-( Monad Array ) #
+.impl Monad Array ;

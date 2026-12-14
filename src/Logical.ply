@@ -1,10 +1,8 @@
 '' Boolean algebra operations (Logical: and, or, not, truth, falsity, implies) and the Bool instance.
 
-( Logical, and, or, not, truth, falsity, implies ) @
-
 '' Conjunction, disjunction, negation, and implication.
 '' truth and falsity are the constants, because true and false are keywords.
-.Logical ( a.
+..class Logical a
   '' Conjunction.
   .and ( a a -- a )
   '' Disjunction.
@@ -15,20 +13,21 @@
   .truth ( -- a )
   '' The constant that or leaves unchanged.
   .falsity ( -- a )
-) &
+;
 
 '' The lower value implies the upper one.
-.implies ( Logical a => a a -- a )
-[ swap not swap or ] ::
+..def implies ( Logical a => a a -- a ) swap not swap or ;
 
+.impl Logical Bool
+  .and and_bool
+  .or or_bool
+  .not not_bool
+  .truth [ true ]
+  .falsity [ false ]
+;
 
-( Logical Bool )
-[ .and     and_bool
-  .or      or_bool
-  .not     not_bool
-  .truth   [ true ]
-  .falsity [ false ] ] #
+.foreign and_bool ( Bool Bool -- Bool ) ;
 
-.and_bool ( Bool Bool -- Bool ) **
-.or_bool ( Bool Bool -- Bool ) **
-.not_bool ( Bool -- Bool ) **
+.foreign or_bool ( Bool Bool -- Bool ) ;
+
+.foreign not_bool ( Bool -- Bool ) ;
